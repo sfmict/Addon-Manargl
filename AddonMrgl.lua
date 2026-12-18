@@ -72,7 +72,7 @@ function listFrame:ADDON_LOADED(addonName)
 	self.addonTags = self.db.addonTags
 	self.catCollapsed = self.db.catCollapsed
 
-	self.charName = UnitNameUnmodified("player")
+	self.charName, self.charLastName = UnitNameUnmodified("player")
 	self.charGUID = UnitGUID("player")
 	self:setAddonCharacter()
 	self.sorted = {}

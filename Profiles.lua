@@ -85,7 +85,7 @@ StaticPopupDialogs[listFrame.addonName.."CUSTOM_OK_CANCEL"] = {
 
 -- SAVE CHAR PROFILES
 function listFrame:PLAYER_LOGOUT()
-	local charName = self.charName.." - "..GetRealmName()
+	local charName = self:getCharFullName()
 	local curCharProfile
 	for i = 1, #self.charProfiles do
 		if self.charProfiles[i].name == charName then
@@ -277,7 +277,7 @@ listFrame:HookScript("OnShow", function(self)
 
 		elseif value == "chars" then
 			local list = {}
-			local charName = self.charName.." - "..GetRealmName()
+			local charName = self:getCharFullName()
 			local empty = true
 
 			local func = function(btn) self:loadProfileAddons(btn.value) end
@@ -289,10 +289,11 @@ listFrame:HookScript("OnShow", function(self)
 					empty = false
 					local _,_,_, color = GetClassColor(profile.class)
 					local name, realm = (" "):split(profile.name, 2)
+					local text = realm:byte(1) == 45 and "|c%s%s|r %s |cff808080(%d %s)|r" or "|c%s%s %s|r |cff808080(%d %s)|r"
 					local t = CLASS_ICON_TCOORDS[profile.class]
 					list[#list + 1] = {
 						notCheckable = true,
-						text = ("|c%s%s|r %s |cff808080(%d %s)|r"):format(color, name, realm, profile.count, ADDONS),
+						text = text:format(color, name, realm, profile.count, ADDONS),
 						icon = "Interface/Glues/CharacterCreate/UI-CharacterCreate-Classes",
 						iconInfo = {
 							tCoordLeft = t[1],
@@ -311,16 +312,19 @@ listFrame:HookScript("OnShow", function(self)
 				info.notCheckable = true
 				info.disabled = true
 				info.text = EMPTY
+				dd:ddAddButton(info, level)
 			else
-				list[#list + 1] = {
-					notCheckable = true,
-					text = L["Clear all"],
-					func = function() self:removeAllCharProfiles() end,
-				}
-
 				info.list = list
+				dd:ddAddButton(info, level)
+
+				dd:ddAddSpace(level)
+
+				info.list = nil
+				info.notCheckable = true
+				info.text = L["Clear all"]
+				info.func = function() self:removeAllCharProfiles() end
+				dd:ddAddButton(info, level)
 			end
-			dd:ddAddButton(info, level)
 
 		elseif value == "autoload" then
 			info.keepShownOnClick = true
@@ -487,6 +491,15 @@ function listFrame:setAutoLoadObj()
 		self.autoLoadProfiles = AddonMgrAutoLoadChar
 	else
 		self.autoLoadProfiles = self.db.autoLoadProfiles
+	end
+end
+
+
+function listFrame:getCharFullName()
+	if self.charLastName and self.charLastName ~= "" then
+		return self.charName.." "..self.charLastName
+	else
+		return self.charName.." - "..GetRealmName()
 	end
 end
 
